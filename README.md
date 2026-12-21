@@ -375,16 +375,16 @@ Development is divided into milestones. Each milestone should deliver a working,
 
 Tasks:
 
-- [ ] Initialize the CMake project.
-- [ ] Configure C++20.
-- [ ] Configure Ninja build presets.
-- [ ] Establish compiler warnings and build options.
-- [ ] Set up dependency management.
-- [ ] Configure logging with spdlog.
-- [ ] Establish the initial directory structure.
-- [ ] Configure Catch2 and CTest.
-- [ ] Add a basic CLI executable.
-- [ ] Add development and build documentation.
+- [x] Initialize the CMake project.
+- [x] Configure C++20.
+- [x] Configure Ninja build presets.
+- [x] Establish compiler warnings and build options.
+- [x] Set up dependency management.
+- [x] Configure logging with spdlog.
+- [x] Establish the initial directory structure.
+- [x] Configure Catch2 and CTest.
+- [x] Add a basic CLI executable.
+- [x] Add development and build documentation.
 
 **Deliverable:** A cleanly building native C++ project with working tests and CLI entry point.
 
