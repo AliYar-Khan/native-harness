@@ -375,16 +375,16 @@ Development is divided into milestones. Each milestone should deliver a working,
 
 Tasks:
 
-- [ ] Initialize the CMake project.
-- [ ] Configure C++20.
-- [ ] Configure Ninja build presets.
-- [ ] Establish compiler warnings and build options.
-- [ ] Set up dependency management.
-- [ ] Configure logging with spdlog.
-- [ ] Establish the initial directory structure.
-- [ ] Configure Catch2 and CTest.
-- [ ] Add a basic CLI executable.
-- [ ] Add development and build documentation.
+- [x] Initialize the CMake project.
+- [x] Configure C++20.
+- [x] Configure Ninja build presets.
+- [x] Establish compiler warnings and build options.
+- [x] Set up dependency management.
+- [x] Configure logging with spdlog.
+- [x] Establish the initial directory structure.
+- [x] Configure Catch2 and CTest.
+- [x] Add a basic CLI executable.
+- [x] Add development and build documentation.
 
 **Deliverable:** A cleanly building native C++ project with working tests and CLI entry point.
 
@@ -654,24 +654,74 @@ Avoid introducing abstractions without a concrete use case. Implement the smalle
 ```bash
 git clone <repository-url>
 cd native-harness
-
-cmake --preset linux-debug
-cmake --build --preset debug -j2
 ```
 
-### Run tests
+Configure and build Debug:
 
 ```bash
-ctest --test-dir build/debug --output-on-failure
+cmake --preset debug
+cmake --build --preset debug
 ```
 
+Run the CLI:
+
+```bash
+./build/debug/native-harness --help
+./build/debug/native-harness --version
+./build/debug/native-harness
+```
+
+Run tests:
+
+```bash
+ctest --preset debug
+```
+
+Release:
+
+```bash
+cmake --preset release
+cmake --build --preset release
+ctest --preset release
+```
+
+## Configuration options
+
+| Option | Default | Purpose |
+|---|---:|---|
+| `NATIVE_HARNESS_BUILD_TESTS` | `ON` | Build and register tests |
+| `NATIVE_HARNESS_WARNINGS_AS_ERRORS` | `OFF` | Treat project warnings as errors |
+
+Example:
+
+```bash
+cmake --preset debug -DNATIVE_HARNESS_WARNINGS_AS_ERRORS=ON
+```
 ### Run the application
+
+Debug:
 
 ```bash
 ./build/debug/native-harness --help
 ```
 
+Release: 
+
+```bash
+./build/release/native-harness --help
+```
+
+
 The exact CLI commands will evolve as the relevant milestones are implemented.
+
+---
+
+## Dependencies
+
+Dependencies are declared in `cmake/Dependencies.cmake` and fetched by
+CMake FetchContent. Versions are pinned to tags. The first configure
+requires network access; subsequent builds use the populated dependency
+source trees.
 
 ---
 
