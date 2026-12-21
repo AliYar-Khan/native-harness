@@ -12,6 +12,10 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(spdlog)
 
+if(TARGET spdlog)
+    set_property(TARGET spdlog PROPERTY SYSTEM ON)
+endif()
+
 if(NATIVE_HARNESS_BUILD_TESTS)
     FetchContent_Declare(
         Catch2
