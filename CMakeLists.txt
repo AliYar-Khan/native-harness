@@ -1,87 +1,37 @@
-
 cmake_minimum_required(VERSION 3.25)
 
-project(
-    native_harness
+project(native-harness
     VERSION 0.1.0
-    DESCRIPTION "Native C++ agent harness"
+    DESCRIPTION "A native C++ security assessment harness"
     LANGUAGES CXX
 )
 
-option(DSH_BUILD_TESTS "Build tests" ON)
-option(DSH_BUILD_EXAMPLES "Build example plugins" ON)
-option(DSH_ENABLE_EXTERNAL_PLUGINS "Enable shared library plugins" ON)
+option(NATIVE_HARNESS_BUILD_TESTS "Build the test suite" ON)
+option(NATIVE_HARNESS_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-include(cmake/CompilerOptions.cmake)
-include(cmake/Dependencies.cmake)
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(CompilerWarnings)
+include(Dependencies)
 
-add_library(nh_api INTERFACE)
-add_library(nh::api ALIAS nh_api)
-
-target_include_directories(nh_api INTERFACE
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:include>
+add_executable(native-harness
+    src/main.cpp
 )
+add_executable(native_harness::app ALIAS native-harness)
 
-add_library(nh_runtime STATIC
-    src/runtime/context.cpp
-    src/runtime/service_registry.cpp
-    src/runtime/event_bus.cpp
-    src/runtime/plugin_manager.cpp
-    src/runtime/plugin_loader.cpp
+target_include_directories(native-harness
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
-
-add_library(nh::runtime ALIAS nh_runtime)
-
-target_link_libraries(nh_runtime
-    PUBLIC nh::api
-    PRIVATE spdlog::spdlog
+target_link_libraries(native-harness PRIVATE spdlog::spdlog)
+target_compile_definitions(native-harness
+    PRIVATE NATIVE_HARNESS_VERSION="${PROJECT_VERSION}"
 )
+native_harness_set_warnings(native-harness)
 
-add_library(nh_storage STATIC
-    src/session/session_store.cpp
-    src/session/event_log.cpp
-)
-
-target_link_libraries(nh_storage
-    PUBLIC nh::api
-    PRIVATE SQLite::SQLite3
-)
-
-add_library(nh_llm STATIC
-    src/llm/llm_client.cpp
-    src/llm/deepseek_provider.cpp
-)
-
-target_link_libraries(nh_llm
-    PUBLIC nh::api
-    PRIVATE CURL::libcurl nlohmann_json::nlohmann_json
-)
-
-add_executable(nh_cli
-    apps/cli/main.cpp
-)
-
-set_target_properties(nh_cli PROPERTIES
-    OUTPUT_NAME nh
-)
-
-target_link_libraries(nh_cli PRIVATE
-    nh::runtime
-    nh_storage
-    nh_llm
-    CLI11::CLI11
-)
-
-if(NH_BUILD_TESTS)
+if(NATIVE_HARNESS_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
-endif()
-
-if(NH_BUILD_EXAMPLES)
-    add_subdirectory(plugins/external/example-plugin)
 endif()

@@ -654,24 +654,74 @@ Avoid introducing abstractions without a concrete use case. Implement the smalle
 ```bash
 git clone <repository-url>
 cd native-harness
-
-cmake --preset linux-debug
-cmake --build --preset debug -j2
 ```
 
-### Run tests
+Configure and build Debug:
 
 ```bash
-ctest --test-dir build/debug --output-on-failure
+cmake --preset debug
+cmake --build --preset debug
 ```
 
+Run the CLI:
+
+```bash
+./build/debug/native-harness --help
+./build/debug/native-harness --version
+./build/debug/native-harness
+```
+
+Run tests:
+
+```bash
+ctest --preset debug
+```
+
+Release:
+
+```bash
+cmake --preset release
+cmake --build --preset release
+ctest --preset release
+```
+
+## Configuration options
+
+| Option | Default | Purpose |
+|---|---:|---|
+| `NATIVE_HARNESS_BUILD_TESTS` | `ON` | Build and register tests |
+| `NATIVE_HARNESS_WARNINGS_AS_ERRORS` | `OFF` | Treat project warnings as errors |
+
+Example:
+
+```bash
+cmake --preset debug -DNATIVE_HARNESS_WARNINGS_AS_ERRORS=ON
+```
 ### Run the application
+
+Debug:
 
 ```bash
 ./build/debug/native-harness --help
 ```
 
+Release: 
+
+```bash
+./build/release/native-harness --help
+```
+
+
 The exact CLI commands will evolve as the relevant milestones are implemented.
+
+---
+
+## Dependencies
+
+Dependencies are declared in `cmake/Dependencies.cmake` and fetched by
+CMake FetchContent. Versions are pinned to tags. The first configure
+requires network access; subsequent builds use the populated dependency
+source trees.
 
 ---
 
